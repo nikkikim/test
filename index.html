@@ -12,20 +12,21 @@
     <body>
             <div>
             <!-- <p class="textContent" style="margin-top:50vw;margin-bottom:50vw;"> -->
-            <model-viewer
-                class="vrContent"
-                style="width:100vw;height:150vw;max-width:95%;"
-                src="untitled.glb"
-                ios-src="young2.usdz"
-                alt=""
-                shadow-intensity="0.1"
-                exposure=".7"
-                camera-controls
-                environment-image="ARbackground.jpg"
-                auto-rotate
-                ar>
-                <input type="image" src="vr.png" slot="ar-button" style="border: none; position: absolute; bottom:3vw;right:2vw;"/>
-            </model-viewer>
+<model-viewer
+    class="vrContent"
+    style="width:100vw;height:150vw;max-width:95%;"
+    src="sample.glb"
+    ios-src="sample.usdz"
+    alt=""
+    shadow-intensity="0.1"
+    exposure=".7"
+    camera-controls
+    environment-image="ARbackground.jpg"
+    auto-rotate
+    autoplay
+    ar>
+    <input type="image" src="vr.png" slot="ar-button" style="border: none; position: absolute; bottom:3vw;right:2vw;"/>
+</model-viewer>
             </div>
     </body>
 </html>
