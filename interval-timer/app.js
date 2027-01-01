@@ -55,7 +55,7 @@ let selectedDay = null;
 
 function renderHome() {
   const today = new Date();
-  $('today').textContent = `${today.getMonth() + 1}.${today.getDate()}`;
+  $('today').textContent = `${today.getMonth() + 1}/${today.getDate()}`;
   $('weekday').textContent = today.toLocaleDateString('ko-KR', { weekday: 'long' });
   const days = streak(history, today);
   const doneToday = summarizeDay(history, dayKey(today)).count > 0;
