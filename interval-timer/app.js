@@ -55,9 +55,11 @@ let selectedDay = null;
 
 function renderHome() {
   const today = new Date();
-  $('today').textContent = today.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' });
+  $('today').textContent = `${today.getMonth() + 1}.${today.getDate()}`;
+  $('weekday').textContent = today.toLocaleDateString('ko-KR', { weekday: 'long' });
   const days = streak(history, today);
   const doneToday = summarizeDay(history, dayKey(today)).count > 0;
+  $('today-tile').classList.toggle('done', doneToday);
   $('status').textContent = doneToday
     ? days > 1 ? `오늘 운동했어요. ${days}일째 이어 하고 있어요.` : '오늘 운동했어요.'
     : days > 1 ? `어제까지 ${days}일 이어 했어요.` : days ? '어제 운동했어요.' : '오늘은 아직 안 했어요.';
@@ -138,6 +140,17 @@ $('days').onclick = (e) => {
   renderHome();
   $('days').querySelector(`[data-day="${day}"]`)?.focus({ preventScroll: true });
 };
+
+// 달력은 접어 두고, 오늘 칸을 누르면 이번 달부터 펼친다.
+function openCalendar(open) {
+  const d = new Date();
+  shownMonth = { year: d.getFullYear(), month: d.getMonth() };
+  selectedDay = null;
+  $('today-tile').ariaExpanded = String(open);
+  $('calendar-body').hidden = !open;
+  renderCalendar();
+}
+$('today-tile').onclick = () => openCalendar($('calendar-body').hidden);
 
 function moveMonth(delta) {
   const d = new Date(shownMonth.year, shownMonth.month + delta, 1);
@@ -356,8 +369,7 @@ $('toggle').onclick = () => setRunning(!session.running);
 $('next').onclick = () => jump(1);
 $('prev').onclick = () => jump(-1);
 $('done-ok').onclick = () => {
-  const d = new Date();
-  shownMonth = { year: d.getFullYear(), month: d.getMonth() };
+  openCalendar(false);
   setView('home');
   renderHome();
   $('start').focus({ preventScroll: true });

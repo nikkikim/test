@@ -29,7 +29,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return;
 
   const network = (async () => {
-    const response = await fetch(request);
+    // 새 HTML과 옛 JS가 섞이지 않도록 브라우저 캐시를 건너뛰고 서버에 확인한다
+    const response = await fetch(request, { cache: 'no-cache' });
     if (response.ok) await (await caches.open(CACHE)).put(request, response.clone());
     return response;
   })();
