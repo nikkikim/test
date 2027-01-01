@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dayKey, monthCells, normalizeHistory, streak, summarizeDay } from '../history.js';
+import { dayKey, daysDoneInMonth, monthCells, normalizeHistory, streak, summarizeDay } from '../history.js';
 
 const rec = (day, sets = 3, seconds = 795) => ({ id: day, day, sets, seconds });
 
@@ -23,6 +23,20 @@ test('달력: 2027년 1월은 금요일에 시작하고 31일까지', () => {
   assert.equal(cells.findIndex(Boolean), 5);
   assert.equal(cells.filter(Boolean).length, 31);
   assert.equal(dayKey(cells.at(-1)), '2027-01-31');
+});
+
+test('직접 체크한 날도 한 날로 세고, 저장했다 읽어도 남는다', () => {
+  const h = normalizeHistory([rec('2026-12-31'), rec('2027-01-01', 0, 0)]);
+  assert.equal(h.length, 2);
+  assert.equal(streak(h, new Date(2027, 0, 1)), 2);
+  assert.deepEqual(summarizeDay(h, '2027-01-01'), { count: 1, sets: 0, seconds: 0 });
+});
+
+test('달마다 한 날 수: 같은 날은 한 번만', () => {
+  const h = [rec('2026-12-31'), rec('2027-01-01'), rec('2027-01-01', 0, 0), rec('2027-01-12')];
+  assert.equal(daysDoneInMonth(h, 2027, 0), 2);
+  assert.equal(daysDoneInMonth(h, 2026, 11), 1);
+  assert.equal(daysDoneInMonth(h, 2027, 1), 0);
 });
 
 test('깨진 기록은 버린다', () => {

@@ -94,17 +94,19 @@ body:not([data-view="done"]) #done { display: none; }
 }
 .stepper input::-webkit-inner-spin-button { display: none; }
 
-.calendar { border-top: 1px solid var(--line); }
 .month-nav { display: flex; margin-right: -12px; }
 .month-nav button { width: 44px; font-size: 26px; line-height: 1; }
 .weekdays, #days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
 .weekdays { font-size: 13px; color: var(--ink-soft); margin-bottom: 4px; }
 #days > * { height: 44px; display: grid; place-items: center; font-size: 16px; font-variant-numeric: tabular-nums; padding: 0; }
-#days button { background: var(--work); color: var(--cream); font-weight: 800; }
-#days button[aria-pressed="true"] { background: var(--ink); }
-#days .is-today { box-shadow: inset 0 0 0 2px var(--ink); }
+#month-count { margin-left: 6px; font-weight: 500; color: var(--ink-soft); }
+#days button { min-height: 0; background: #fff; }
+#days button[aria-pressed="true"] { align-content: center; background: var(--work); color: var(--cream); font-weight: 800; line-height: 1.1; }
+#days svg { width: 15px; fill: none; stroke: var(--rest); stroke-width: 4; }
+#days .is-today { box-shadow: inset 0 0 0 3px var(--ink); }
+#days .is-selected { outline: 3px solid var(--ink); outline-offset: -3px; }
 #days .is-future { color: #8b909a; }
-#day-detail { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+#day-detail { display: flex; align-items: center; justify-content: space-between; min-height: 44px; font-size: 15px; }
 
 .settings { border-top: 1px solid var(--line); padding-block: 8px; }
 .settings label { display: flex; align-items: center; justify-content: space-between; min-height: 52px; cursor: pointer; }

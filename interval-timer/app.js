@@ -2,7 +2,7 @@ import {
   DEFAULT_ROUTINE, DEFAULT_SETS, buildSteps, clampInt, completedSets, formatClock,
   formatDuration, normalizeRoutine, positionAt, totalSeconds, workoutSeconds,
 } from './timer.js';
-import { dayKey, monthCells, normalizeHistory, streak, summarizeDay } from './history.js';
+import { dayKey, daysDoneInMonth, monthCells, normalizeHistory, streak, summarizeDay } from './history.js';
 import { createCues } from './cues.js';
 
 const $ = (id) => document.getElementById(id);
@@ -77,44 +77,65 @@ function renderHome() {
   renderCalendar();
 }
 
+function addRecord(record) {
+  history = [...history, { id: Date.now(), ...record }];
+  navigator.storage?.persist?.().catch(() => {}); // 브라우저가 기록을 임의로 지우지 않도록 요청
+  return store.set('history', history);
+}
+
 function renderCalendar() {
   const { year, month } = shownMonth;
   const todayKey = dayKey(new Date());
   $('month').textContent = `${year}년 ${month + 1}월`;
+  const doneDays = daysDoneInMonth(history, year, month);
+  $('month-count').textContent = doneDays ? `${doneDays}일 했어요` : '';
+  $('month-next').disabled = dayKey(new Date(year, month + 1, 1)) > todayKey;
   $('days').replaceChildren(...monthCells(year, month).map((date) => {
     if (!date) return el('span');
     const key = dayKey(date);
-    const { count, sets: n } = summarizeDay(history, key);
-    const node = count
-      ? el('button', { type: 'button', dataset: { day: key }, ariaLabel: `${month + 1}월 ${date.getDate()}일, ${n}세트 운동함`, ariaPressed: String(key === selectedDay) })
-      : el('span');
-    node.append(String(date.getDate()));
+    if (key > todayKey) return el('span', { className: 'is-future', textContent: date.getDate() });
+    const done = summarizeDay(history, key).count > 0;
+    const node = el('button', {
+      type: 'button',
+      dataset: { day: key },
+      ariaLabel: `${month + 1}월 ${date.getDate()}일${key === todayKey ? ', 오늘' : ''}`,
+      ariaPressed: String(done),
+    }, String(date.getDate()));
+    if (done) node.append(icon('M4 12.5l5.5 5.5L20 7'));
     node.classList.toggle('is-today', key === todayKey);
-    node.classList.toggle('is-future', key > todayKey);
+    node.classList.toggle('is-selected', key === selectedDay);
     return node;
   }));
 
   const detail = selectedDay && summarizeDay(history, selectedDay);
-  $('day-detail').replaceChildren();
-  if (detail?.count) {
+  if (!detail?.count) {
+    $('day-detail').textContent = '날짜를 누르면 했다고 체크돼요.';
+  } else {
     const [, m, d] = selectedDay.split('-').map(Number);
-    const remove = el('button', { type: 'button', className: 'text-btn', textContent: '기록 삭제' });
+    const byTimer = detail.sets > 0;
+    const remove = el('button', { type: 'button', className: 'text-btn', textContent: byTimer ? '기록 삭제' : '체크 해제' });
     remove.onclick = () => {
-      if (!confirm(`${m}월 ${d}일 기록을 삭제할까요?`)) return;
+      if (byTimer && !confirm(`${m}월 ${d}일 기록을 삭제할까요?`)) return;
       history = history.filter((r) => r.day !== selectedDay);
       store.set('history', history);
       selectedDay = null;
       renderHome();
     };
-    $('day-detail').append(el('span', { textContent: `${m}월 ${d}일 ${detail.sets}세트, ${formatDuration(detail.seconds)}` }), remove);
+    const what = byTimer ? `${detail.sets}세트, ${formatDuration(detail.seconds)}` : '직접 체크했어요';
+    $('day-detail').replaceChildren(el('span', { textContent: `${m}월 ${d}일 ${what}` }), remove);
   }
 }
 
 $('days').onclick = (e) => {
   const day = e.target.closest('button')?.dataset.day;
   if (!day) return;
-  selectedDay = selectedDay === day ? null : day;
-  renderCalendar();
+  if (!summarizeDay(history, day).count) {
+    addRecord({ day, sets: 0, seconds: 0 });
+    selectedDay = day;
+  } else {
+    selectedDay = selectedDay === day ? null : day;
+  }
+  renderHome();
   $('days').querySelector(`[data-day="${day}"]`)?.focus({ preventScroll: true });
 };
 
@@ -292,17 +313,11 @@ function endSession() {
   $('toggle').textContent = '일시정지';
 }
 
-function saveRecord(doneSets) {
-  const record = { id: Date.now(), day: session.day, sets: doneSets, seconds: Math.round(session.active) };
-  history = [...history, record];
-  navigator.storage?.persist?.().catch(() => {});
-  return store.set('history', history) ? record : null;
-}
 
 function finish(doneSets = session.sets) {
   const complete = doneSets === session.sets;
   const seconds = Math.round(session.active);
-  const saved = saveRecord(doneSets);
+  const saved = addRecord({ day: session.day, sets: doneSets, seconds });
   endSession();
   if (complete) cues.finish();
   $('done-title').textContent = complete ? '오늘 루틴 끝' : '여기까지 기록';

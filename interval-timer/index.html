@@ -23,6 +23,19 @@
       <p id="status"></p>
     </header>
 
+    <section class="calendar" aria-label="운동 달력">
+      <div class="row-head">
+        <h2><span id="month"></span> <span id="month-count"></span></h2>
+        <div class="month-nav">
+          <button type="button" id="month-prev" aria-label="이전 달">‹</button>
+          <button type="button" id="month-next" aria-label="다음 달">›</button>
+        </div>
+      </div>
+      <div class="weekdays" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+      <div id="days"></div>
+      <div id="day-detail" role="status"></div>
+    </section>
+
     <section aria-labelledby="routine-title">
       <div class="row-head">
         <h2 id="routine-title">1세트</h2>
@@ -41,19 +54,6 @@
         <output id="sets" aria-live="polite"></output>
         <button type="button" id="sets-plus" aria-label="세트 늘리기">+</button>
       </div>
-    </section>
-
-    <section class="calendar" aria-labelledby="month">
-      <div class="row-head">
-        <h2 id="month"></h2>
-        <div class="month-nav">
-          <button type="button" id="month-prev" aria-label="이전 달">‹</button>
-          <button type="button" id="month-next" aria-label="다음 달">›</button>
-        </div>
-      </div>
-      <div class="weekdays" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
-      <div id="days"></div>
-      <div id="day-detail" role="status"></div>
     </section>
 
     <section class="settings" aria-label="알림">

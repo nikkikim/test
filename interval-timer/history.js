@@ -1,4 +1,5 @@
 // 운동 기록 계산. 기록 한 건은 { id, day: 'YYYY-MM-DD', sets, seconds }.
+// 타이머 없이 달력에서 직접 체크한 기록은 sets와 seconds가 0이다.
 
 export function dayKey(date) {
   const p = (n) => String(n).padStart(2, '0');
@@ -8,7 +9,7 @@ export function dayKey(date) {
 export function normalizeHistory(raw) {
   if (!Array.isArray(raw)) return [];
   return raw.filter(
-    (r) => r && /^\d{4}-\d{2}-\d{2}$/.test(r.day) && r.sets > 0 && Number.isFinite(r.seconds),
+    (r) => r && /^\d{4}-\d{2}-\d{2}$/.test(r.day) && r.sets >= 0 && Number.isFinite(r.seconds),
   );
 }
 
@@ -32,6 +33,11 @@ export function summarizeDay(history, day) {
     sets: records.reduce((n, r) => n + r.sets, 0),
     seconds: records.reduce((n, r) => n + r.seconds, 0),
   };
+}
+
+export function daysDoneInMonth(history, year, month) {
+  const prefix = dayKey(new Date(year, month, 1)).slice(0, 8);
+  return new Set(history.filter((r) => r.day.startsWith(prefix)).map((r) => r.day)).size;
 }
 
 // 일요일부터 시작하는 달력 칸. 앞쪽 빈칸은 null.
